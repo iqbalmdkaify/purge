@@ -20,7 +20,7 @@ fn main() {
         commad_two(path_to_clean.into());
     }
 
-    println!("Hello, world!");
+    println!("program exits here");
 }
 
 fn commad_one(path: &PathBuf) -> () {
