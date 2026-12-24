@@ -23,7 +23,7 @@ fn main() -> ExitCode {
             eprintln!("The provided file path doesn't exists");
         }
         Err(e) => eprint!("{e}"),
-    }
+    };
 
     // mock data initialization
     let mut mock_data: PathsToClean = PathsToClean { paths: Vec::new() };
