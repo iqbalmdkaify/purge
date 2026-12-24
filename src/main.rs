@@ -1,10 +1,30 @@
+use clap::Parser;
+use purge::io_handler::validate_cleanup_file_path;
 use std::path::PathBuf;
+use std::process::ExitCode;
+
+#[derive(Debug, Parser)]
+struct CliArgs {
+    #[arg(short)]
+    file_path: String,
+}
 
 struct PathsToClean {
     paths: Vec<PathBuf>,
 }
 
-fn main() {
+fn main() -> ExitCode {
+    // Get the cleanup file path from CLI arg
+    let args = CliArgs::parse();
+
+    match validate_cleanup_file_path(&args.file_path.as_ref()) {
+        Ok(true) => {}
+        Ok(false) => {
+            eprintln!("The provided file path doesn't exists");
+        }
+        Err(e) => eprint!("{e}"),
+    }
+
     // mock data initialization
     let mut mock_data: PathsToClean = PathsToClean { paths: Vec::new() };
 
@@ -21,6 +41,8 @@ fn main() {
     }
 
     println!("program exits here");
+
+    ExitCode::SUCCESS
 }
 
 fn commad_one(path: &PathBuf) -> () {
