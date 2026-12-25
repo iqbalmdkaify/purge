@@ -21,6 +21,11 @@ pub fn validate_cleanup_file_path(file_path: &Path) -> Result<bool, String> {
     }
 }
 
+/** Checks if the provided file has .txt extension */
+pub fn check_for_txt_extension(file_path: &Path) -> bool {
+    file_path.extension().is_some_and(|ext| ext == "txt")
+}
+
 /*
  * purge -f <cleanup_filename.txt>
  * e.g. purge -f ~/Downloads/file.txt
