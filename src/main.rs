@@ -1,5 +1,5 @@
 use clap::Parser;
-use purge::io_handler::{check_for_txt_extension, validate_cleanup_file_path};
+use purge::io_handler::{check_for_txt_extension, read_from_file, validate_cleanup_file_path};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -30,6 +30,13 @@ fn main() -> ExitCode {
     match check_for_txt_extension(&args.file_path.as_ref()) {
         true => {}
         false => eprintln!("The program only supports .txt files"),
+    }
+
+    // get each entry line from the file and have it in its struct
+    let cleanup_list = read_from_file(&args.file_path.as_ref()).unwrap();
+
+    for l in cleanup_list.provided_paths {
+        println!("{l:?}");
     }
 
     // mock data initialization

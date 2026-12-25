@@ -1,15 +1,21 @@
-use std::fs::exists;
+use std::fs::{self, exists};
 use std::path::{Path, PathBuf};
 
-struct _CleanUpList {
-    provided_paths: Vec<PathBuf>,
+pub struct CleanUpList {
+    pub provided_paths: Vec<PathBuf>,
 }
 
-impl _CleanUpList {
-    fn _add(&mut self, file_path: &str) -> &mut Self {
+impl CleanUpList {
+    fn add(&mut self, file_path: &str) -> &mut Self {
         self.provided_paths.push(PathBuf::from(file_path));
 
         self
+    }
+
+    fn new() -> Self {
+        Self {
+            provided_paths: Vec::new(),
+        }
     }
 }
 
@@ -24,6 +30,19 @@ pub fn validate_cleanup_file_path(file_path: &Path) -> Result<bool, String> {
 /** Checks if the provided file has .txt extension */
 pub fn check_for_txt_extension(file_path: &Path) -> bool {
     file_path.extension().is_some_and(|ext| ext == "txt")
+}
+
+/** Read the contents of the provided file and have it in a dedicated list */
+pub fn read_from_file(file_path: &Path) -> Result<CleanUpList, String> {
+    let mut list = CleanUpList::new();
+
+    let buffer = fs::read_to_string(file_path).map_err(|e| e.to_string())?;
+
+    for line in buffer.lines().filter(|l| !l.is_empty()) {
+        list.add(line);
+    }
+
+    Ok(list)
 }
 
 /*
