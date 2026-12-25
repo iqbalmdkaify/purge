@@ -3,11 +3,21 @@ use std::path::{Path, PathBuf};
 
 pub struct CleanUpList {
     pub provided_paths: Vec<PathBuf>,
+    pub skipped_paths: Vec<PathBuf>,
 }
 
 impl CleanUpList {
-    fn add(&mut self, file_path: &str) -> &mut Self {
+    fn to_add(&mut self, file_path: &str) -> &mut Self {
         self.provided_paths.push(PathBuf::from(file_path));
+
+        self
+    }
+
+    /** Adds skipped paths which are rejected by the handler
+     * Avoids silent dropping of paths
+     */
+    fn to_skip(&mut self, file_path: &str) -> &mut Self {
+        self.skipped_paths.push(PathBuf::from(file_path));
 
         self
     }
@@ -15,6 +25,7 @@ impl CleanUpList {
     fn new() -> Self {
         Self {
             provided_paths: Vec::new(),
+            skipped_paths: Vec::new(),
         }
     }
 }
@@ -38,9 +49,18 @@ pub fn read_from_file(file_path: &Path) -> Result<CleanUpList, String> {
 
     let buffer = fs::read_to_string(file_path).map_err(|e| e.to_string())?;
 
-    for line in buffer.lines().filter(|l| !l.is_empty()) {
-        list.add(line);
-    }
+    buffer
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .for_each(|l| {
+            match PathBuf::from(l).is_absolute() {
+                true => list.to_add(l),
+
+                // is the path is not absolute, the entry is added to skipped
+                false => list.to_skip(l),
+            };
+        });
 
     Ok(list)
 }

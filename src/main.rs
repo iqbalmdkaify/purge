@@ -35,8 +35,12 @@ fn main() -> ExitCode {
     // get each entry line from the file and have it in its struct
     let cleanup_list = read_from_file(&args.file_path.as_ref()).unwrap();
 
-    for l in cleanup_list.provided_paths {
-        println!("{l:?}");
+    for non_skipped_paths in cleanup_list.provided_paths.iter() {
+        println!("{non_skipped_paths:?}");
+    }
+
+    for skipped_paths in cleanup_list.skipped_paths.iter() {
+        println!("{skipped_paths:?}");
     }
 
     // mock data initialization
