@@ -1,4 +1,5 @@
-use std::fs::{self, exists};
+use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 pub struct CleanUpList {
@@ -31,24 +32,17 @@ impl CleanUpList {
     }
 }
 
-/** Checks if the provided path to file is valid before proceeding */
-pub fn validate_cleanup_file_path(file_path: &Path) -> Result<bool, String> {
-    match exists(file_path) {
-        Ok(val) => Ok(val),
-        Err(e) => Err(e.to_string()),
-    }
-}
-
 /** Checks if the provided file has .txt extension */
 pub fn has_txt_extension(file_path: &Path) -> bool {
     file_path.extension().is_some_and(|ext| ext == "txt")
 }
 
 /** Read the contents of the provided file and have it in a dedicated list */
-pub fn read_from_file(file_path: &Path) -> Result<CleanUpList, String> {
+pub fn read_from_file(file_path: &Path) -> Result<CleanUpList, io::Error> {
     let mut list = CleanUpList::new();
 
-    let buffer = fs::read_to_string(file_path).map_err(|e| e.to_string())?;
+    // if the file_path doesn't exist, it will throw an error NotFound
+    let buffer = fs::read_to_string(file_path)?;
 
     buffer
         .lines()
