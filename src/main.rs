@@ -10,10 +10,6 @@ struct CliArgs {
     file_path: String,
 }
 
-struct PathsToClean {
-    paths: Vec<PathBuf>,
-}
-
 fn main() -> ExitCode {
     // Get the cleanup file path from CLI arg
     let args = CliArgs::parse();
@@ -48,16 +44,8 @@ fn main() -> ExitCode {
         println!("{skipped_paths:?}");
     }
 
-    // mock data initialization
-    let mut mock_data: PathsToClean = PathsToClean { paths: Vec::new() };
-
-    mock_data.paths.push(PathBuf::from("path_1"));
-    mock_data.paths.push(PathBuf::from("path_2"));
-
-    // ingesting the mock --> SKIP since its not a file read
-
     // each entry
-    for path_to_clean in mock_data.paths.iter() {
+    for path_to_clean in cleanup_list.provided_paths.iter() {
         println!("{path_to_clean:?}");
         commad_one(path_to_clean.into());
         commad_two(path_to_clean.into());
