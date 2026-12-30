@@ -7,16 +7,17 @@ pub struct CleanUpList {
 }
 
 impl CleanUpList {
-    fn to_add(&mut self, file_path: &str) -> &mut Self {
+    /** Add a path entry to the list */
+    fn add(&mut self, file_path: &str) -> &mut Self {
         self.provided_paths.push(PathBuf::from(file_path));
 
         self
     }
 
-    /** Adds skipped paths which are rejected by the handler
-     * Avoids silent dropping of paths
+    /** Adds skipped paths which are rejected by the handler.
+     *  Avoids silent dropping of paths
      */
-    fn to_skip(&mut self, file_path: &str) -> &mut Self {
+    fn skip(&mut self, file_path: &str) -> &mut Self {
         self.skipped_paths.push(PathBuf::from(file_path));
 
         self
@@ -39,7 +40,7 @@ pub fn validate_cleanup_file_path(file_path: &Path) -> Result<bool, String> {
 }
 
 /** Checks if the provided file has .txt extension */
-pub fn check_for_txt_extension(file_path: &Path) -> bool {
+pub fn has_txt_extension(file_path: &Path) -> bool {
     file_path.extension().is_some_and(|ext| ext == "txt")
 }
 
@@ -55,10 +56,10 @@ pub fn read_from_file(file_path: &Path) -> Result<CleanUpList, String> {
         .filter(|l| !l.is_empty())
         .for_each(|l| {
             match PathBuf::from(l).is_absolute() {
-                true => list.to_add(l),
+                true => list.add(l),
 
-                // is the path is not absolute, the entry is added to skipped
-                false => list.to_skip(l),
+                // if the path is not absolute, the entry is added to skipped
+                false => list.skip(l),
             };
         });
 

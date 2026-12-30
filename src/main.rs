@@ -1,5 +1,5 @@
 use clap::Parser;
-use purge::io_handler::{check_for_txt_extension, read_from_file, validate_cleanup_file_path};
+use purge::io_handler::{has_txt_extension, read_from_file, validate_cleanup_file_path};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -27,7 +27,7 @@ fn main() -> ExitCode {
     };
 
     // validate the supported file extension
-    match check_for_txt_extension(&args.file_path.as_ref()) {
+    match has_txt_extension(&args.file_path.as_ref()) {
         true => {}
         false => eprintln!("The program only supports .txt files"),
     }
