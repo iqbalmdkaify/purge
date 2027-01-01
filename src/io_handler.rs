@@ -37,6 +37,9 @@ impl CleanUpList {
     }
 }
 
+// FIXME: io_handler was supposed to handle the input file only
+// Parser layer manages each entry
+
 /** Checks if the provided file has .txt extension */
 pub fn has_txt_extension(file_path: &Path) -> bool {
     file_path.extension().is_some_and(|ext| ext == "txt")
