@@ -1,4 +1,5 @@
 use crate::io_handler::CleanUpList;
+use trash::delete;
 
 pub trait Executor {
     /** Main deletion function for each entries */
@@ -28,6 +29,7 @@ impl Executor for RealExecutor {
 
             // use the trash crate to move the file to trash -> not
             // deleting it permanently
+            delete(entry).map_err(|e| e.to_string())?;
         }
         Ok(())
     }
