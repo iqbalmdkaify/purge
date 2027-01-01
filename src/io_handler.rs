@@ -4,6 +4,11 @@ use std::path::{Path, PathBuf};
 
 pub struct CleanUpList {
     pub provided_paths: Vec<PathBuf>,
+    // FIXME
+    #[deprecated(
+        since = "0.1.0",
+        note = "Expand the path internally if its not absolute"
+    )]
     pub skipped_paths: Vec<PathBuf>,
 }
 
