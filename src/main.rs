@@ -1,7 +1,7 @@
 use clap::Parser;
+use purge::executor::{Executor, RealExecutor};
 use purge::io_handler::{CleanUpList, has_txt_extension, read_from_file};
 use std::io::ErrorKind;
-use std::path::PathBuf;
 use std::process::ExitCode;
 
 #[derive(Debug, Parser)]
@@ -44,22 +44,12 @@ fn main() -> ExitCode {
         println!("{skipped_paths:?}");
     }
 
-    // each entry
-    for path_to_clean in cleanup_list.provided_paths.iter() {
-        println!("{path_to_clean:?}");
-        commad_one(path_to_clean.into());
-        commad_two(path_to_clean.into());
+    if let Err(e) = RealExecutor::purge(cleanup_list) {
+        eprintln!("{e:?}");
+        return ExitCode::FAILURE;
     }
 
     println!("program exits here");
 
     ExitCode::SUCCESS
-}
-
-fn commad_one(path: &PathBuf) -> () {
-    println!("cleaning whitespace on: {path:?}");
-}
-
-fn commad_two(path: &PathBuf) -> () {
-    println!("removing on: {path:?}");
 }
