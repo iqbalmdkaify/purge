@@ -1,8 +1,8 @@
-use crate::io_handler::CleanUpList;
+use crate::parser::CleanUpList;
 use trash::delete;
 
 pub trait Executor {
-    /** Main deletion function for each entries */
+    /** Main deletion ops for each entry */
     fn purge(list: CleanUpList) -> Result<(), String>;
 }
 
@@ -15,8 +15,9 @@ impl Executor for RealExecutor {
     fn purge(list: CleanUpList) -> Result<(), String> {
         // only the file type entries are handled at the moment
 
-        for entry in list.provided_paths.iter() {
+        for entry in list.candidates.iter() {
             // check for symlink metadata
+            // permission errors, etc are propagated upwards
             let metadata = std::fs::symlink_metadata(entry).map_err(|e| e.to_string())?;
 
             // if symlink, report it as error
@@ -31,6 +32,7 @@ impl Executor for RealExecutor {
             // deleting it permanently
             delete(entry).map_err(|e| e.to_string())?;
         }
+
         Ok(())
     }
 }
