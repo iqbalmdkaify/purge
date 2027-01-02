@@ -42,6 +42,7 @@ fn main() -> ExitCode {
         },
     };
 
+    // Actual cleanup list to process
     let list: CleanUpList = build_data(&file_contents);
 
     for rejected_paths in list.rejected.iter() {
@@ -52,12 +53,11 @@ fn main() -> ExitCode {
         println!("{accepted_paths:?}");
     }
 
+    // ops on entries are moved to the trash, intended behavior
     if let Err(e) = RealExecutor::purge(list) {
         eprintln!("{e:?}");
         return ExitCode::FAILURE;
     }
-
-    println!("program exits here");
 
     ExitCode::SUCCESS
 }
