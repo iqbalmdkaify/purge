@@ -1,6 +1,7 @@
 use clap::Parser;
 use purge::executor::{Executor, RealExecutor};
-use purge::io_handler::{CleanUpList, has_txt_extension, read_from_file};
+use purge::io_handler::{has_txt_extension, read_from_file};
+use purge::parser::{CleanUpList, build_data};
 use std::io::ErrorKind;
 use std::process::ExitCode;
 
@@ -11,6 +12,11 @@ struct CliArgs {
 }
 
 fn main() -> ExitCode {
+    /* USAGE:
+     * purge -f <cleanup_filename.txt>
+     * e.g. purge -f ~/Downloads/file.txt
+     */
+
     // Get the cleanup file path from CLI arg
     let args = CliArgs::parse();
 
@@ -22,8 +28,8 @@ fn main() -> ExitCode {
     };
 
     // get each entry line from the file and check for errors
-    let cleanup_list: CleanUpList = match read_from_file(&args.file_path.as_ref()) {
-        Ok(list) => list,
+    let file_contents: String = match read_from_file(&args.file_path.as_ref()) {
+        Ok(contents) => contents,
         Err(e) => match e.kind() {
             ErrorKind::NotFound => {
                 eprintln!("provided cleanup file doesn't exists.");
@@ -36,15 +42,17 @@ fn main() -> ExitCode {
         },
     };
 
-    for non_skipped_paths in cleanup_list.provided_paths.iter() {
-        println!("{non_skipped_paths:?}");
+    let list: CleanUpList = build_data(&file_contents);
+
+    for rejected_paths in list.rejected.iter() {
+        println!("{rejected_paths:?}");
     }
 
-    for skipped_paths in cleanup_list.skipped_paths.iter() {
-        println!("{skipped_paths:?}");
+    for accepted_paths in list.candidates.iter() {
+        println!("{accepted_paths:?}");
     }
 
-    if let Err(e) = RealExecutor::purge(cleanup_list) {
+    if let Err(e) = RealExecutor::purge(list) {
         eprintln!("{e:?}");
         return ExitCode::FAILURE;
     }
